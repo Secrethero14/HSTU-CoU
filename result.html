@@ -569,7 +569,18 @@
 
         async function loadDataAndRender() {
             try {
-                const tabId = resultData.examId;
+                let tabId = resultData.tabId || resultData.rawExamId;
+                if (!tabId && resultData.examId) {
+                    let cleanId = String(resultData.examId);
+                    if (resultData.session && cleanId.endsWith('_' + resultData.session)) {
+                        cleanId = cleanId.slice(0, -(resultData.session.length + 1));
+                    }
+                    if (resultData.range && cleanId.endsWith('_' + resultData.range)) {
+                        cleanId = cleanId.slice(0, -(resultData.range.length + 1));
+                    }
+                    tabId = cleanId;
+                }
+                tabId = tabId || resultData.examId;
                 let rawQuestions = [];
                 let examInfo = null;
 

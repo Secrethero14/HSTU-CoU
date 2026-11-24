@@ -441,6 +441,22 @@
                 return;
             }
 
+            let currentSession = urlParams.get('session') || '26-27';
+            try {
+                const sRes = await fetch(JSON_BASE + "settings.json?v=" + new Date().getTime());
+                if (sRes.ok) {
+                    const sData = await sRes.json();
+                    if (Array.isArray(sData)) {
+                        const sRow = sData.find(r => {
+                            const k = String(r.Key || r.key || '').trim().toLowerCase();
+                            return k === 'current_session' || k === 'session';
+                        });
+                        if (sRow && sRow.Value) currentSession = String(sRow.Value).trim();
+                    }
+                }
+            } catch(e) {}
+            window.currentExamSession = currentSession;
+
             const res = await fetch(JSON_BASE + "exam-index.json?v=" + new Date().getTime());
             const data = await res.json();
             const matchingExams = data.filter(e => String(e['Tab ID'] || '').trim() === tabId);
@@ -491,6 +507,19 @@
         }
 
         // --- Helper: Shuffle questions safely ---
+        function getUniqueExamId(tabId, range, session) {
+            let id = String(tabId || '').trim();
+            if (range && String(range).trim() !== '') {
+                const cleanRange = String(range).trim().replace(/\s+/g, '');
+                id += '_' + cleanRange;
+            }
+            if (session && String(session).trim() !== '') {
+                const cleanSession = String(session).trim().replace(/[\s\/]+/g, '-');
+                id += '_' + cleanSession;
+            }
+            return id;
+        }
+
         function shuffleArray(arr) {
             for (let i = arr.length - 1; i > 0; i--) {
                 const j = Math.floor(Math.random() * (i + 1));
@@ -1040,8 +1069,11 @@
                             solvedMistakeIds.push(docId);
                         });
                     }
+                    const currentSession = window.currentExamSession || urlParams.get('session') || '26-27';
+                    const uniqueExamId = getUniqueExamId(tabId, examConfig.range, currentSession);
+
                     const checkSnapshot = await db.collection("exam_results")
-                        .where("email", "==", user.email).where("examId", "==", tabId).limit(1).get();
+                        .where("email", "==", user.email).where("examId", "==", uniqueExamId).limit(1).get();
                     // পরে যুক্ত হওয়া শিক্ষার্থীর ১ম বারের পরীক্ষাও অফিসিয়াল/মেরিট হিসেবে কাউন্ট হবে; কেবল ২য় বার দিলে বা Type='practice' হলেই isPractice: true হবে
                     if (!checkSnapshot.empty || examConfig.type === 'practice') {
                         isPracticeMode = true;
@@ -1050,8 +1082,16 @@
                     isPracticeMode = true; 
                 }
 
+                const currentSessionVal = window.currentExamSession || urlParams.get('session') || '26-27';
+                const finalExamId = getUniqueExamId(tabId, examConfig.range, currentSessionVal);
+
                 const rawData = {
-                    examName: examConfig.name, examId: tabId, 
+                    examName: examConfig.name, 
+                    examId: finalExamId, 
+                    tabId: tabId,
+                    rawExamId: tabId,
+                    session: currentSessionVal,
+                    range: examConfig.range || '',
                     score: secureScore, correct: secureCorrect, wrong: secureWrong, timeTaken,
                     markPerQuestion: markPerQuestion, negativeMark: negativeMark,       
                     student: userName, email: userEmail,

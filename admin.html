@@ -144,6 +144,10 @@
         <div class="card">
             <h3><i class="fas fa-search"></i> পরীক্ষা নির্বাচন করুন</h3>
             <div class="control-panel">
+                <select id="sessionFilter" class="select-box" style="max-width: 175px;" onchange="onSessionChange()">
+                    <option value="26-27" selected>২৬-২৭ সেশন (চলতি)</option>
+                    <option value="all">সকল / পুরোনো ডাটা</option>
+                </select>
                 <select id="examDropdown" class="select-box" onchange="onExamSelectChange()">
                     <option value="">পরীক্ষার তালিকা লোড হচ্ছে...</option>
                 </select>
@@ -1321,8 +1325,11 @@ let allExamsCache = [];
                 exams.forEach(e => {
                     const tabId = e['Tab ID'];
                     const name = e['Exam Name'] || tabId;
+                    const range = (e['Range'] || e['range'] || e['রেঞ্জ'] || '').trim();
                     if(tabId && tabId.trim() !== '') {
-                        html += `<option value="${tabId}">${name} [${tabId}]</option>`;
+                        const label = range ? `${name} [${tabId} | রেঞ্জ: ${range}]` : `${name} [${tabId}]`;
+                        const val = range ? `${tabId}_${range}` : tabId;
+                        html += `<option value="${val}" data-tab="${tabId}" data-range="${range}">${label}</option>`;
                     }
                 });
                 select.innerHTML = html;
@@ -1340,6 +1347,13 @@ let allExamsCache = [];
             }
         }
 
+        function onSessionChange() {
+            const val = document.getElementById('examIdInput').value;
+            if(val) {
+                loadResults();
+            }
+        }
+
         // --- LOAD RESULTS ---
         async function loadResults() {
             const examId = document.getElementById('examIdInput').value.trim();
@@ -1351,21 +1365,54 @@ let allExamsCache = [];
             document.getElementById('exportBtn').disabled = true;
             document.getElementById('pdfBtn').disabled = true;
 
+            const sessionChoice = document.getElementById('sessionFilter') ? document.getElementById('sessionFilter').value : '26-27';
+            let targetUniqueId = examId;
+            if (sessionChoice !== 'all' && !targetUniqueId.endsWith('_' + sessionChoice)) {
+                targetUniqueId = targetUniqueId + '_' + sessionChoice;
+            }
+
             try {
-                const snapshot = await db.collection("exam_results").where("examId", "==", examId).get();
+                const queryIds = Array.from(new Set([examId, targetUniqueId]));
+                let snapshot;
+                if (queryIds.length === 1) {
+                    snapshot = await db.collection("exam_results").where("examId", "==", queryIds[0]).get();
+                } else {
+                    try {
+                        snapshot = await db.collection("exam_results").where("examId", "in", queryIds).get();
+                    } catch(ie) {
+                        snapshot = await db.collection("exam_results").where("examId", "==", examId).get();
+                    }
+                }
                 
                 if(snapshot.empty) {
                     document.getElementById('loader').style.display = 'none';
-                    return Swal.fire('তথ্য নেই', 'এই ID তে কোনো পরীক্ষার ডাটা পাওয়া যায়নি!', 'info');
+                    const msg = sessionChoice !== 'all' 
+                        ? `${sessionChoice} সেশনে এই পরীক্ষার কোনো ডাটা পাওয়া যায়নি! (পুরোনো ডাটা দেখতে সেশন 'সকল / পুরোনো ডাটা' নির্বাচন করুন)`
+                        : 'এই ID তে কোনো পরীক্ষার ডাটা পাওয়া যায়নি!';
+                    return Swal.fire('তথ্য নেই', msg, 'info');
                 }
 
                 let results = [];
                 let maxQuestions = 0;
                 let liveCount = 0;
                 let maxScore = -999;
+                const nov1Date = new Date('2026-11-01T00:00:00Z');
 
                 snapshot.forEach(doc => {
                     const data = doc.data();
+
+                    if (sessionChoice !== 'all') {
+                        const docSession = String(data.session || '').trim();
+                        const docExamId = String(data.examId || '').trim();
+                        const docTime = data.timestamp ? (data.timestamp.toDate ? data.timestamp.toDate() : new Date(data.timestamp)) : null;
+
+                        const isCurrentSession = (docSession === sessionChoice) ||
+                                                (docExamId.endsWith('_' + sessionChoice)) ||
+                                                (docExamId === examId && docTime && docTime >= nov1Date);
+
+                        if (!isCurrentSession) return;
+                    }
+
                     results.push(data);
                     if(!data.isPractice) liveCount++;
                     const s = parseFloat(data.score || 0);
@@ -1379,6 +1426,18 @@ let allExamsCache = [];
                         }
                     }
                 });
+
+                if (results.length === 0) {
+                    document.getElementById('loader').style.display = 'none';
+                    document.getElementById('tableWrapper').style.display = 'block';
+                    document.getElementById('statsBar').style.display = 'flex';
+                    document.getElementById('totalCount').innerText = '0';
+                    document.getElementById('liveCount').innerText = '0';
+                    document.getElementById('topScore').innerText = '0';
+                    document.getElementById('tableHead').innerHTML = '<tr><th>অবস্থা</th></tr>';
+                    document.getElementById('tableBody').innerHTML = `<tr><td style="padding:25px; text-align:center; color:#888; font-size:15px;"><i class="fas fa-info-circle"></i> ${sessionChoice !== 'all' ? sessionChoice + ' সেশনে এই পরীক্ষার কোনো ডাটা এখনও জমা পড়েনি। (পুরোনো ডাটা দেখতে সেশনে "সকল / পুরোনো ডাটা" বেছে নিন)' : 'এই পরীক্ষায় কোনো ডাটা পাওয়া যায়নি।'}</td></tr>`;
+                    return;
+                }
 
                 // মেরিট সাজানো (Score বেশি, Time কম)
                 results.sort((a, b) => {

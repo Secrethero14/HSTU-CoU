@@ -172,6 +172,8 @@ async function loadSettingsAndCourses() {
                         if (key === 'telegram' || key === 'telegram_link' || key === 'telegram_group') key = 'telegram_link';
                         if (key === 'telegram_helper' || key === 'telegram_user' || key === 'telegram_username' || key === 'telegram_bot') key = 'telegram_helper';
                         if (key === 'whatsapp' || key === 'whatsapp_number') key = 'whatsapp_number';
+                    if (key === 'session' || key === 'current_session') key = 'current_session';
+                        if (key === 'session' || key === 'current_session') key = 'current_session';
                         window.siteSettings[key] = val;
                     }
                 });
@@ -191,6 +193,7 @@ async function loadSettingsAndCourses() {
             }
         }
 
+        window.siteSettings.current_session = window.siteSettings.current_session || '26-27';
         // 2. Fetch courses.json
         const rawCourses = await fetchSheetData('courses.json');
         if (rawCourses && Array.isArray(rawCourses) && rawCourses.length > 0) {
@@ -969,7 +972,20 @@ function navigateBack() {
             } catch (e) { console.error(e); }
         }
 
-                function getMasterBanner(mCat) {
+                function getUniqueExamId(tabId, range, session) {
+            let id = String(tabId || '').trim();
+            if (range && String(range).trim() !== '') {
+                const cleanRange = String(range).trim().replace(/\s+/g, '');
+                id += '_' + cleanRange;
+            }
+            if (session && String(session).trim() !== '') {
+                const cleanSession = String(session).trim().replace(/[\s\/]+/g, '-');
+                id += '_' + cleanSession;
+            }
+            return id;
+        }
+
+        function getMasterBanner(mCat) {
             if (!mCat) return null;
             const clean = String(mCat).trim().toLowerCase();
             if (clean.includes('exam') || clean.includes('standard') || clean.includes('টেক্সটাইল')) {
@@ -1205,13 +1221,16 @@ function navigateBack() {
                     });
 
                     const tabKey = String(item['Tab ID'] || '').trim();
-                    const hasGiven = tabKey && userGivenExamIds.has(tabKey);
-
                     const itemRange = (item['Range'] || item['range'] || item['রেঞ্জ'] || item['Question Range'] || '').trim();
+                    const currentSession = window.siteSettings.current_session || '26-27';
+                    const examUniqueKey = getUniqueExamId(tabKey, itemRange, currentSession);
+                    const hasGiven = (examUniqueKey && userGivenExamIds.has(examUniqueKey)) || (tabKey && userGivenExamIds.has(tabKey + '_' + currentSession));
+
                     const itemName = (item['Exam Name'] || '').trim();
                     let examUrl = `exam.html?id=${encodeURIComponent(tabKey)}`;
                     if (itemName) examUrl += `&name=${encodeURIComponent(itemName)}`;
                     if (itemRange) examUrl += `&range=${encodeURIComponent(itemRange)}`;
+                    if (currentSession) examUrl += `&session=${encodeURIComponent(currentSession)}`;
 
                     let badge = '';
                     let action = '';

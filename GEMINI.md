@@ -61,3 +61,25 @@
 - **Always pull rebase before push:** `git pull --rebase origin main && git push origin main`.
 - **Node.js Scripting:** For file edits or checks in Powershell, write standalone `.js` scripts in the scratch directory to avoid quote-escaping syntax issues.
 - **Communication:** Always communicate with the user in Bengali.
+
+## 6. Session & Exam Key Architecture (Batch Management)
+- **Problem Solved:** Previously, exams in Firestore were identified strictly by sheet `Tab ID` (e.g. `vouto_jogot`). This caused results from previous academic batches (e.g., 2024-25) to mix with current batch (2026-27), distorting merit rankings and admin reports.
+- **Composite Exam Key:**
+  ```javascript
+  function getUniqueExamId(tabId, range, session) {
+      let id = String(tabId || '').trim();
+      if (range) id += '_' + String(range).trim().replace(/\s+/g, '');
+      if (session) id += '_' + String(session).trim().replace(/[\s\/]+/g, '-');
+      return id;
+  }
+  ```
+- **Session Control in Google Sheet:**
+  - Add `Current_Session` : `26-27` to the `Settings` sheet (Key|Value tab).
+  - Automatically exported to `settings.json` via Google Apps Script.
+  - When the academic year changes, the admin simply changes `Current_Session` in Google Sheet. All exams across the platform automatically start fresh with zero code changes!
+- **Range-based Exams:**
+  - A single question tab (e.g. `vouto_jogot` with 100 questions) can support multiple exams (e.g. Range 1-50 and Range 51-100) via the `Range` column in `Exam_Index`.
+  - Their composite keys (e.g. `vouto_jogot_1-50_26-27` vs `vouto_jogot_51-100_26-27`) ensure completely independent merit lists, practice mode tracking, and results.
+- **Admin Dashboard Filter:**
+  - `admin.html` provides a session dropdown (Default: `২৬-২৭ সেশন (চলতি)` and `সকল / পুরোনো ডাটা`).
+  - Seamlessly filters live submissions vs historical archive without database clutter.
