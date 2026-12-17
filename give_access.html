@@ -358,8 +358,15 @@
                         .get();
                     if (!snap.empty) {
                         let isApproved = false;
+                        let isPending = false;
+                        let pendingDoc = null;
                         snap.forEach(doc => {
-                            if (doc.data().status === 'approved') isApproved = true;
+                            const d = doc.data();
+                            if (d.status === 'approved') isApproved = true;
+                            else if (d.status === 'pending') {
+                                isPending = true;
+                                pendingDoc = d;
+                            }
                         });
                         if (isApproved) {
                             Swal.fire({
@@ -369,6 +376,23 @@
                                 confirmButtonText: 'হোমপেজে যান'
                             }).then(() => {
                                 window.location.href = 'index.html';
+                            });
+                        } else if (isPending) {
+                            if (pendingDoc && pendingDoc.name) {
+                                const genderShort = (pendingDoc.gender === 'Female') ? 'F' : 'M';
+                                generatedMessageText = `আমি, ${pendingDoc.name} (${genderShort}), টেক্সটাইল ইঞ্জিনিয়ারিং ব্যাচে ভর্তি হওয়ার জন্য পেমেন্ট করেছি। আমাকে এক্সাম গ্রুপে এড করে দিন।
+মেইল: ${pendingDoc.email || user.email}
+ফোন নম্বর: ${pendingDoc.phone || ''}
+টাকা পাঠানোর লাস্ট ডিজিট: ${pendingDoc.last3 || ''}`;
+                                updateContactLinks(generatedMessageText);
+                            }
+                            document.getElementById('formContainer').style.display = 'none';
+                            document.getElementById('successSection').style.display = 'block';
+                            Swal.fire({
+                                icon: 'warning',
+                                title: 'আবেদন ইতিমধ্যে জমা আছে!',
+                                text: 'আপনার এই ইমেইল থেকে একটি আবেদন ইতিমধ্যে অ্যাডমিন অনুমোদনের অপেক্ষায় (Pending) রয়েছে। অনুমোদন না হওয়া পর্যন্ত দ্বিতীয়বার ফর্ম পূরণ করার প্রয়োজন নেই।',
+                                confirmButtonText: 'ঠিক আছে'
                             });
                         }
                     }
@@ -442,6 +466,39 @@
             };
 
             try {
+                // 🔒 ডাবল সাবমিট বা পেন্ডিং থাকা অবস্থায় দ্বিতীয় রিকোয়েস্ট আটকানো
+                const existingSnap = await db.collection("payment_requests")
+                    .where("email", "==", email)
+                    .get();
+                let alreadyApproved = false;
+                let alreadyPending = false;
+                existingSnap.forEach(doc => {
+                    const st = doc.data().status;
+                    if (st === 'approved') alreadyApproved = true;
+                    else if (st === 'pending') alreadyPending = true;
+                });
+
+                if (alreadyApproved) {
+                    return Swal.fire({
+                        icon: 'info',
+                        title: 'কোর্স ইতিমধ্যে সক্রিয়!',
+                        text: 'আপনার এই ইমেইলে কোর্সটি আগেই আনলক করা রয়েছে।',
+                        confirmButtonText: 'হোমপেজে যান'
+                    }).then(() => { window.location.href = 'index.html'; });
+                }
+
+                if (alreadyPending) {
+                    updateContactLinks(generatedMessageText);
+                    document.getElementById('formContainer').style.display = 'none';
+                    document.getElementById('successSection').style.display = 'block';
+                    return Swal.fire({
+                        icon: 'warning',
+                        title: 'আবেদন ইতিমধ্যে জমা আছে!',
+                        text: 'আপনার এই ইমেইল থেকে একটি আবেদন ইতিমধ্যে পেন্ডিং রয়েছে। অ্যাডমিন অনুমোদন দিলেই কোর্স আনলক হবে।',
+                        confirmButtonText: 'ঠিক আছে'
+                    });
+                }
+
                 await db.collection("payment_requests").add(data);
                 Swal.close();
 
