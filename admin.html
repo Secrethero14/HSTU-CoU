@@ -302,10 +302,11 @@
 
     <!-- TABS NAVIGATION -->
     <div class="tab-nav">
-        <button class="tab-btn active" onclick="switchTab('tabMerit')"><i class="fas fa-trophy"></i> মেধা তালিকা ও রেজাল্ট</button>
-        <button class="tab-btn" onclick="switchTab('tabStudents')"><i class="fas fa-user-check"></i> স্টুডেন্ট এক্সেস ও লগ <span id="pendingAccessBadge" style="display:none; background:#e74c3c; color:white; font-size:11px; padding:2px 7px; border-radius:10px;">0</span></button>
-        <button class="tab-btn" onclick="switchTab('tabSupport')"><i class="fas fa-heartbeat"></i> মেন্টাল সাপোর্ট ইনবক্স <span id="supportBadge" style="display:none; background:#ff7675; color:white; font-size:11px; padding:2px 7px; border-radius:10px;">0</span></button>
-        <button id="tabTeamBtn" class="tab-btn" onclick="switchTab('tabTeam')" style="display:none;"><i class="fas fa-users-cog"></i> মডারেটর ও টিম</button>
+        <button class="tab-btn active" data-tab="tabMerit" onclick="switchTab('tabMerit', this)"><i class="fas fa-trophy"></i> মেধা তালিকা ও রেজাল্ট</button>
+        <button class="tab-btn" data-tab="tabStudents" onclick="switchTab('tabStudents', this)"><i class="fas fa-user-check"></i> স্টুডেন্ট এক্সেস ও লগ <span id="pendingAccessBadge" style="display:none; background:#e74c3c; color:white; font-size:11px; padding:2px 7px; border-radius:10px;">0</span></button>
+        <button class="tab-btn" data-tab="tabResources" onclick="switchTab('tabResources', this)"><i class="fas fa-calendar-alt"></i> রুটিন ও গাইডলাইন</button>
+        <button class="tab-btn" data-tab="tabSupport" onclick="switchTab('tabSupport', this)"><i class="fas fa-heartbeat"></i> মেন্টাল সাপোর্ট ইনবক্স <span id="supportBadge" style="display:none; background:#ff7675; color:white; font-size:11px; padding:2px 7px; border-radius:10px;">0</span></button>
+        <button id="tabTeamBtn" class="tab-btn" data-tab="tabTeam" onclick="switchTab('tabTeam', this)" style="display:none;"><i class="fas fa-users-cog"></i> মডারেটর ও টিম</button>
     </div>
 
     <!-- ============================================== -->
@@ -347,8 +348,11 @@
         </div>
     </div>
 
-
-        <div class="card" style="border-left: 5px solid #00b894; margin-top: 20px;">
+    <!-- ============================================== -->
+    <!-- TAB: ROUTINE & GUIDELINES MANAGER -->
+    <!-- ============================================== -->
+    <div id="tabResources" class="tab-content">
+        <div class="card" style="border-left: 5px solid #00b894;">
             <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; border-bottom: 2px solid #f0f0f0; padding-bottom: 10px; margin-bottom: 15px;">
                 <h3 style="margin:0; border:none; padding:0;"><i class="fas fa-calendar-alt" style="color:#00b894;"></i> পরীক্ষার রুটিন ও নোটিশ ব্যবস্থাপনা</h3>
                 <span style="font-size:12px; color:#636e72;">যেকোনো সময় নতুন রুটিন পাবলিশ করুন, পুরোনো রুটিনগুলো স্বয়ংক্রিয়ভাবে আগের রুটিন তালিকায় থাকবে</span>
@@ -519,17 +523,23 @@
                 </div>
             </div>
         </div>
+    </div>
 
     <!-- ============================================== -->
     <!-- TAB 2: STUDENT ACCESS & ENROLLMENT LOG -->
     <!-- ============================================== -->
     <div id="tabStudents" class="tab-content">
-        <div class="card">
-            <h3><i class="fas fa-unlock-alt"></i> ম্যানুয়ালি কোর্স এক্সেস দিন</h3>
-            <div style="display:flex; gap:12px; align-items:center; flex-wrap:wrap;">
-                <input type="email" id="manualEmailInput" class="input-box" placeholder="স্টুডেন্টের লগইন করা ইমেইল লিখুন..." required>
+        <div class="card" style="border-left: 5px solid #00b894;">
+            <h3><i class="fas fa-unlock-alt" style="color:#00b894;"></i> ম্যানুয়ালি কোর্স এক্সেস দিন</h3>
+            <div style="display:flex; gap:10px; align-items:center; flex-wrap:wrap;">
+                <input type="email" id="manualEmailInput" class="input-box" style="flex:1.4; min-width:220px;" placeholder="স্টুডেন্টের ইমেইল লিখুন (অ্যাকাউন্ট না থাকলেও হবে)..." required>
+                <input type="text" id="manualNameInput" class="input-box" style="flex:1; min-width:150px;" placeholder="নাম (ঐচ্ছিক)">
+                <input type="text" id="manualNoteInput" class="input-box" style="flex:1; min-width:150px;" placeholder="নোট / লাস্ট ৩ (ঐচ্ছিক)">
                 <button class="btn btn-export" onclick="grantManualAccess()"><i class="fas fa-check-circle"></i> এক্সেস আনলক করুন</button>
             </div>
+            <p style="margin:10px 0 0 0; font-size:12.5px; color:#636e72;">
+                <i class="fas fa-info-circle" style="color:#0984e3;"></i> শিক্ষার্থী ওয়েবসাইটে অ্যাকাউন্ট না খুলতে পারলেও শুধু তার ইমেইল দিয়ে এখানে অ্যাক্সেস দিলে, পরবর্তীতে ওই ইমেইল দিয়ে লগইন করা মাত্রই কোর্স অটোমেটিক আনলক হয়ে যাবে এবং নিচের হিস্ট্রিতে <b>"ম্যানুয়াল"</b> হিসেবে সেভ থাকবে।
+            </p>
         </div>
 
         <!-- 🌟 নতুন পেমেন্ট আবেদন ও অনুমোদন কার্ড 🌟 -->
@@ -567,7 +577,7 @@
 
         <div class="card">
             <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:15px; border-bottom:2px solid #f0f0f0; padding-bottom:10px;">
-                <h3 style="margin:0; border:none; padding:0;"><i class="fas fa-users-cog"></i> অনুমোদিত শিক্ষার্থী ডাটাবেস</h3>
+                <h3 style="margin:0; border:none; padding:0;"><i class="fas fa-users-cog"></i> অনুমোদিত শিক্ষার্থী ডাটাবেস (সকল হিস্ট্রি)</h3>
                 <div class="student-filter-wrap" style="display:flex; gap:10px; flex-wrap:wrap;">
                     <select id="sessionFilter" class="select-box" style="min-width:140px; padding:8px 12px;" onchange="filterStudentLogs()">
                         <option value="ALL">সকল সেশন</option>
@@ -604,7 +614,7 @@
                         </tr>
                     </thead>
                     <tbody id="studentLogBody">
-                        <tr><td colspan="6" style="padding:25px; color:#888;">ডাটা লোড হচ্ছে...</td></tr>
+                        <tr><td colspan="7" style="padding:25px; color:#888;">ডাটা লোড হচ্ছে...</td></tr>
                     </tbody>
                 </table>
             </div>
@@ -719,16 +729,26 @@
         let allStudentLogs = [];
 
         // --- TAB SWITCHER ---
-        function switchTab(tabId) {
+        function switchTab(tabId, btnEl) {
             document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
             document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
             
-            event.currentTarget.classList.add('active');
-            document.getElementById(tabId).classList.add('active');
+            const targetBtn = btnEl || document.querySelector(`.tab-btn[data-tab="${tabId}"]`);
+            if (targetBtn) targetBtn.classList.add('active');
+            const targetTab = document.getElementById(tabId);
+            if (targetTab) targetTab.classList.add('active');
 
-            if(tabId === 'tabStudents') { listenPendingRequests(); loadRejectedRequests(); if(allStudentLogs.length === 0) loadStudentLogs(); }
-            if(tabId === 'tabSupport') loadMentalSupportMessages();
-            if(tabId === 'tabTeam') loadModeratorList();
+            if (tabId === 'tabStudents') {
+                listenPendingRequests();
+                loadStudentLogs();
+                loadRejectedRequests();
+            }
+            if (tabId === 'tabResources') {
+                loadAdminRoutineSettings();
+                loadAdminGuidelines();
+            }
+            if (tabId === 'tabSupport') loadMentalSupportMessages();
+            if (tabId === 'tabTeam') loadModeratorList();
         }
 
         // ==============================================
@@ -2091,50 +2111,63 @@ let allExamsCache = [];
             }
         }
 
-        async function loadRejectedRequests() {
+        let unsubscribeRejected = null;
+        let unsubscribeApproved = null;
+
+        function loadRejectedRequests() {
             const tbody = document.getElementById('rejectedLogBody');
             if (!tbody) return;
             tbody.innerHTML = '<tr><td colspan="6" style="padding:15px; color:#888;"><i class="fas fa-spinner fa-spin"></i> ডাটা লোড হচ্ছে...</td></tr>';
 
             try {
+                if (unsubscribeRejected) unsubscribeRejected();
                 let query = db.collection("payment_requests").where("status", "==", "rejected");
                 if (currentAdminRole === 'moderator') {
                     query = query.where("session", "==", "2026-27");
                 }
-                const snap = await query.get();
-                if (snap.empty) {
-                    tbody.innerHTML = '<tr><td colspan="6" style="padding:15px; color:#888;">কোনো বাতিলকৃত আবেদন নেই।</td></tr>';
-                    return;
-                }
-                let html = '';
-                snap.forEach(doc => {
-                    const req = { id: doc.id, ...doc.data() };
-                    const d = new Date(req.timestamp);
-                    const dStr = isNaN(d.getTime()) ? 'N/A' : d.toLocaleDateString('bn-BD', { day: 'numeric', month: 'short', year: 'numeric' });
-                    html += `<tr>
-                        <td style="color:#888; font-size:12px;">${dStr}</td>
-                        <td style="text-align:left;">
-                            <strong>${req.name || 'Student'}</strong><br>
-                            <span style="font-size:12px; color:#666;">${req.email || '-'}</span>
-                        </td>
-                        <td>${req.phone || '-'}<br><small style="color:#d63031; font-weight:bold;">লাস্ট ৩: ${req.last3 || '-'}</small></td>
-                        <td style="text-align:left;">${req.college || '-'}<br><small>${req.hscBatch || '-'}</small></td>
-                        <td style="color:#e17055; font-size:12px;"><i class="fas fa-times-circle"></i> বাতিলকৃত</td>
-                        <td>
-                            <div style="display:flex; gap:6px; justify-content:center;">
-                                <button class="btn" onclick="restorePaymentRequest('${req.id}', '${req.email}', '${(req.name||'').replace(/'/g, "\\'")}')" style="background:#00b894; color:white; padding:4px 8px; font-size:11px; border-radius:4px;" title="পুনরুদ্ধার ও অনুমোদন">
-                                    <i class="fas fa-undo"></i> অনুমোদন
-                                </button>
-                                ${currentAdminRole === 'super_admin' ? `
-                                <button class="btn" onclick="permanentlyDeleteRequest('${req.id}', '${req.email}')" style="background:#d63031; color:white; padding:4px 8px; font-size:11px; border-radius:4px;" title="স্থায়ীভাবে মুছুন">
-                                    <i class="fas fa-trash"></i>
-                                </button>
-                                ` : ''}
-                            </div>
-                        </td>
-                    </tr>`;
+                unsubscribeRejected = query.onSnapshot((snap) => {
+                    if (snap.empty) {
+                        tbody.innerHTML = '<tr><td colspan="6" style="padding:15px; color:#888;">কোনো বাতিলকৃত আবেদন নেই।</td></tr>';
+                        return;
+                    }
+                    let items = [];
+                    snap.forEach(doc => items.push({ id: doc.id, ...doc.data() }));
+                    items.sort((a, b) => new Date(b.rejectedAt || b.timestamp || 0) - new Date(a.rejectedAt || a.timestamp || 0));
+
+                    let html = '';
+                    items.forEach(req => {
+                        const d = new Date(req.rejectedAt || req.timestamp);
+                        const dStr = isNaN(d.getTime()) ? 'N/A' : d.toLocaleDateString('bn-BD', { day: 'numeric', month: 'short', year: 'numeric' });
+                        const rejInfo = req.revokedFromApproved ? 'প্রত্যাহারকৃত' : 'বাতিলকৃত';
+                        const rejBy = req.rejectedBy ? `<br><small style="color:#888;">(${req.rejectedBy})</small>` : '';
+                        html += `<tr>
+                            <td style="color:#888; font-size:12px;">${dStr}</td>
+                            <td style="text-align:left;">
+                                <strong>${req.name || 'Student'}</strong><br>
+                                <span style="font-size:12px; color:#666;">${req.email || '-'}</span>
+                            </td>
+                            <td>${req.phone || '-'}<br><small style="color:#d63031; font-weight:bold;">লাস্ট ৩: ${req.last3 || '-'}</small></td>
+                            <td style="text-align:left;">${req.college || '-'}<br><small>${req.hscBatch || '-'}</small></td>
+                            <td style="color:#e17055; font-size:12px;"><i class="fas fa-times-circle"></i> ${rejInfo}${rejBy}</td>
+                            <td>
+                                <div style="display:flex; gap:6px; justify-content:center;">
+                                    <button class="btn" onclick="restorePaymentRequest('${req.id}', '${req.email}', '${(req.name||'').replace(/'/g, "\\'")}')" style="background:#00b894; color:white; padding:4px 8px; font-size:11px; border-radius:4px;" title="পুনরুদ্ধার ও অনুমোদন">
+                                        <i class="fas fa-undo"></i> অনুমোদন
+                                    </button>
+                                    ${currentAdminRole === 'super_admin' ? `
+                                    <button class="btn" onclick="permanentlyDeleteRequest('${req.id}', '${req.email}')" style="background:#d63031; color:white; padding:4px 8px; font-size:11px; border-radius:4px;" title="স্থায়ীভাবে মুছুন">
+                                        <i class="fas fa-trash"></i>
+                                    </button>
+                                    ` : ''}
+                                </div>
+                            </td>
+                        </tr>`;
+                    });
+                    tbody.innerHTML = html;
+                }, (e) => {
+                    console.error(e);
+                    tbody.innerHTML = '<tr><td colspan="6" style="padding:15px; color:red;">বাতিলকৃত লগ লোড করা যায়নি।</td></tr>';
                 });
-                tbody.innerHTML = html;
             } catch(e) {
                 console.error(e);
                 tbody.innerHTML = '<tr><td colspan="6" style="padding:15px; color:red;">বাতিলকৃত লগ লোড করা যায়নি।</td></tr>';
@@ -2144,7 +2177,7 @@ let allExamsCache = [];
         async function revokeAccess(docId, email) {
             const confirm = await Swal.fire({
                 title: 'এক্সেস বন্ধ করবেন?',
-                text: `${email} এর কোর্স এক্সেস প্রত্যাহার/বন্ধ করতে চান?`,
+                text: `${email} এর কোর্স এক্সেস বন্ধ করে বাতিল হিস্ট্রিতে পাঠাতে চান?`,
                 icon: 'warning',
                 showCancelButton: true,
                 confirmButtonColor: '#d63031',
@@ -2156,32 +2189,85 @@ let allExamsCache = [];
             if (!confirm.isConfirmed) return;
 
             try {
-                await db.collection("payment_requests").doc(docId).delete();
-                Swal.fire('এক্সেস বন্ধ হয়েছে', `${email} এর কোর্স এক্সেস সফলভাবে বন্ধ করা হয়েছে।`, 'success');
-                loadStudentLogs();
+                const currentAdmin = auth.currentUser ? auth.currentUser.email : 'admin';
+                await db.collection("payment_requests").doc(docId).update({
+                    status: "rejected",
+                    rejectedAt: new Date().toISOString(),
+                    rejectedBy: currentAdmin,
+                    revokedFromApproved: true
+                });
+                Swal.fire('এক্সেস বন্ধ হয়েছে', `${email} এর কোর্স এক্সেস বন্ধ হয়েছে এবং হিস্ট্রিতে সংরক্ষিত আছে।`, 'success');
             } catch(e) {
                 console.error(e);
                 Swal.fire('Error', 'বন্ধ করা যায়নি: ' + e.message, 'error');
             }
         }
+
         async function grantManualAccess() {
-            const email = document.getElementById('manualEmailInput').value.trim().toLowerCase();
-            if(!email) return Swal.fire('ইমেইল দিন', 'দয়া করে স্টুডেন্টের ইমেইল লিখুন!', 'warning');
+            const emailInput = document.getElementById('manualEmailInput');
+            const nameInput = document.getElementById('manualNameInput');
+            const noteInput = document.getElementById('manualNoteInput');
+            const email = (emailInput ? emailInput.value : '').trim().toLowerCase();
+            const manualName = (nameInput ? nameInput.value : '').trim();
+            const manualNote = (noteInput ? noteInput.value : '').trim();
+
+            if (!email || !email.includes('@')) {
+                return Swal.fire('সঠিক ইমেইল দিন', 'দয়া করে স্টুডেন্টের সঠিক ইমেইল লিখুন!', 'warning');
+            }
 
             Swal.fire({ title: 'অপেক্ষা করুন...', allowOutsideClick: false, didOpen: () => Swal.showLoading() });
 
             try {
-                await db.collection("payment_requests").add({
-                    email: email,
-                    package: "TextileFull",
-                    status: "approved",
-                    method: "manual_admin",
-                    session: "2026-27",
-                    timestamp: new Date().toISOString()
+                const nowIso = new Date().toISOString();
+                const currentAdmin = auth.currentUser ? auth.currentUser.email : 'admin';
+
+                // ওই ইমেইলে আগে থেকে কোনো রিকোয়েস্ট আছে কি না চেক করা
+                const existingSnap = await db.collection("payment_requests")
+                    .where("email", "==", email)
+                    .get();
+
+                let alreadyApproved = false;
+                let pendingDocId = null;
+
+                existingSnap.forEach(doc => {
+                    const d = doc.data();
+                    if (d.status === 'approved') alreadyApproved = true;
+                    if (d.status === 'pending' && !pendingDocId) pendingDocId = doc.id;
                 });
-                document.getElementById('manualEmailInput').value = '';
-                Swal.fire('সফল!', 'স্টুডেন্টের অ্যাকাউন্টে এক্সেস আনলক হয়েছে।', 'success');
-                loadStudentLogs();
+
+                if (alreadyApproved) {
+                    return Swal.fire('ইতিমধ্যে অনুমোদিত!', `${email} এর কোর্স এক্সেস আগে থেকেই চালু আছে।`, 'info');
+                }
+
+                if (pendingDocId) {
+                    const updateData = {
+                        status: "approved",
+                        method: "manual_admin",
+                        approvedAt: nowIso,
+                        approvedBy: currentAdmin
+                    };
+                    if (manualName) updateData.name = manualName;
+                    if (manualNote) updateData.note = manualNote;
+                    await db.collection("payment_requests").doc(pendingDocId).update(updateData);
+                } else {
+                    await db.collection("payment_requests").add({
+                        email: email,
+                        name: manualName || "ম্যানুয়াল অ্যাক্সেস",
+                        note: manualNote || "",
+                        package: "TextileFull",
+                        status: "approved",
+                        method: "manual_admin",
+                        session: "2026-27",
+                        timestamp: nowIso,
+                        approvedAt: nowIso,
+                        approvedBy: currentAdmin
+                    });
+                }
+
+                if (emailInput) emailInput.value = '';
+                if (nameInput) nameInput.value = '';
+                if (noteInput) noteInput.value = '';
+                Swal.fire('সফল!', `${email} এর অ্যাকাউন্টে ম্যানুয়াল এক্সেস আনলক হয়েছে এবং নিচের হিস্ট্রিতে যুক্ত হয়েছে।`, 'success');
             } catch(e) {
                 console.error(e);
                 Swal.fire('Error', 'এক্সেস দেওয়া যায়নি: ' + e.message, 'error');
@@ -2212,11 +2298,13 @@ let allExamsCache = [];
             if (statOther) statOther.innerText = other;
         }
 
-        async function loadStudentLogs() {
+        function loadStudentLogs() {
             const tbody = document.getElementById('studentLogBody');
+            if (!tbody) return;
             tbody.innerHTML = '<tr><td colspan="7" style="padding:25px; color:#888;"><i class="fas fa-spinner fa-spin"></i> ডাটা লোড হচ্ছে...</td></tr>';
 
             try {
+                if (unsubscribeApproved) unsubscribeApproved();
                 let query = db.collection("payment_requests").where("status", "==", "approved");
                 
                 // 🛡️ মডারেটরের জন্য পূর্ববর্তী বছরের ডাটা ব্লক (শুধু চলতি 2026-27 সেশনের ডাটা পাবে)
@@ -2224,14 +2312,17 @@ let allExamsCache = [];
                     query = query.where("session", "==", "2026-27");
                 }
 
-                const snapshot = await query.get();
-                let logs = [];
-                snapshot.forEach(doc => logs.push({ id: doc.id, ...doc.data() }));
-                
-                logs.sort((a, b) => new Date(b.timestamp) - new Date(a.timestamp));
-                allStudentLogs = logs;
-                updateStudentStats(logs);
-                renderStudentLogs(logs);
+                unsubscribeApproved = query.onSnapshot((snapshot) => {
+                    let logs = [];
+                    snapshot.forEach(doc => logs.push({ id: doc.id, ...doc.data() }));
+                    
+                    logs.sort((a, b) => new Date(b.approvedAt || b.timestamp || 0) - new Date(a.approvedAt || a.timestamp || 0));
+                    allStudentLogs = logs;
+                    filterStudentLogs();
+                }, (e) => {
+                    console.error(e);
+                    tbody.innerHTML = '<tr><td colspan="7" style="padding:25px; color:red;">লগ লোড করতে সমস্যা হয়েছে।</td></tr>';
+                });
             } catch(e) {
                 console.error(e);
                 tbody.innerHTML = '<tr><td colspan="7" style="padding:25px; color:red;">লগ লোড করতে সমস্যা হয়েছে।</td></tr>';
@@ -2271,21 +2362,23 @@ let allExamsCache = [];
         function renderStudentLogs(logs) {
             const tbody = document.getElementById('studentLogBody');
             if(logs.length === 0) {
-                tbody.innerHTML = '<tr><td colspan="6" style="padding:25px; color:#888;">কোনো শিক্ষার্থীর তথ্য পাওয়া যায়নি।</td></tr>';
+                tbody.innerHTML = '<tr><td colspan="7" style="padding:25px; color:#888;">কোনো শিক্ষার্থীর তথ্য পাওয়া যায়নি।</td></tr>';
                 return;
             }
 
             let html = '';
             logs.forEach(log => {
-                const d = new Date(log.timestamp);
+                const d = new Date(log.approvedAt || log.timestamp);
                 const dStr = isNaN(d.getTime()) ? 'N/A' : d.toLocaleDateString('bn-BD', { day: 'numeric', month: 'short', year: 'numeric' });
                 const genderBadge = log.gender === 'Female' 
                     ? '<span class="badge" style="background:#fce4ec; color:#c2185b;">Female</span>' 
                     : (log.gender === 'Male' ? '<span class="badge" style="background:#e3f2fd; color:#1565c0;">Male</span>' : '-');
 
+                const approvedByTxt = log.approvedBy ? `<br><small style="color:#888; font-size:10.5px;">${log.approvedBy.split('@')[0]}</small>` : '';
+                const noteTxt = log.note ? `<br><small style="color:#0984e3; font-size:11px;">${log.note}</small>` : '';
                 const methodBadge = log.method === 'manual_admin'
-                    ? '<span class="badge" style="background:#e8eaf6; color:#3949ab;">ম্যানুয়াল</span>'
-                    : '<span class="badge" style="background:#e8f5e9; color:#2e7d32;">ফর্ম</span>';
+                    ? `<span class="badge" style="background:#e8eaf6; color:#3949ab; font-weight:bold;">ম্যানুয়াল</span>${approvedByTxt}${noteTxt}`
+                    : `<span class="badge" style="background:#e8f5e9; color:#2e7d32; font-weight:bold;">ফর্ম</span>${approvedByTxt}`;
 
                 let batchBadge = '-';
                 if(log.hscBatch && log.hscBatch !== 'N/A' && log.hscBatch !== '-') {
