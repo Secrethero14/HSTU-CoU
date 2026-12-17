@@ -596,9 +596,9 @@
 
             <div class="stats-bar" id="studentStatsBar" style="display:flex; margin-bottom:15px; background:#f8f9fa; padding:10px 15px; border-radius:10px; border:1px solid #eee; flex-wrap:wrap; gap:15px; font-size:13px;">
                 <span><i class="fas fa-users" style="color:var(--accent-purple);"></i> মোট শিক্ষার্থী: <strong id="statTotalStudents" style="color:var(--accent-purple);">0</strong> জন</span>
-                <span><i class="fas fa-user-graduate" style="color:#0984e3;"></i> HSC 25 (ফার্স্ট টাইমার): <strong id="statHsc25" style="color:#0984e3;">0</strong> জন</span>
-                <span><i class="fas fa-book-reader" style="color:#00b894;"></i> HSC 26: <strong id="statHsc26" style="color:#00b894;">0</strong> জন</span>
-                <span><i class="fas fa-history" style="color:#e17055;"></i> ২য় বার / অন্যান্য: <strong id="statOtherBatch" style="color:#e17055;">0</strong> জন</span>
+                <span><i class="fas fa-user-graduate" style="color:#00b894;"></i> HSC 26 (ফার্স্ট টাইমার): <strong id="statHsc26" style="color:#00b894;">0</strong> জন</span>
+                <span><i class="fas fa-history" style="color:#e17055;"></i> HSC 25 (২য় বার): <strong id="statHsc25" style="color:#e17055;">0</strong> জন</span>
+                <span><i class="fas fa-user-tag" style="color:#0984e3;"></i> ম্যানুয়াল / অন্যান্য: <strong id="statOtherBatch" style="color:#0984e3;">0</strong> জন</span>
             </div>
 
             <div class="table-container">
@@ -2407,12 +2407,12 @@ let allExamsCache = [];
                 let batchBadge = '-';
                 if(log.hscBatch && log.hscBatch !== 'N/A' && log.hscBatch !== '-') {
                     const bStr = log.hscBatch.toString();
-                    if(bStr.includes('25')) {
-                        batchBadge = `<span class="badge" style="background:#e0f2fe; color:#0369a1; font-weight:bold;">${bStr} (১ম বার)</span>`;
-                    } else if(bStr.includes('26')) {
-                        batchBadge = `<span class="badge" style="background:#dcfce7; color:#15803d; font-weight:bold;">${bStr}</span>`;
-                    } else if(bStr.includes('24')) {
+                    if(bStr.includes('26') || bStr.includes('২৬')) {
+                        batchBadge = `<span class="badge" style="background:#dcfce7; color:#15803d; font-weight:bold;">${bStr} (১ম বার)</span>`;
+                    } else if(bStr.includes('25') || bStr.includes('২৫')) {
                         batchBadge = `<span class="badge" style="background:#ffedd5; color:#c2410c; font-weight:bold;">${bStr} (২য় বার)</span>`;
+                    } else if(bStr.includes('24') || bStr.includes('২৪')) {
+                        batchBadge = `<span class="badge" style="background:#e0f2fe; color:#0369a1; font-weight:bold;">${bStr} (পূর্ববর্তী)</span>`;
                     } else {
                         batchBadge = `<span class="badge" style="background:#ede7f6; color:#5e35b1; font-weight:bold;">${bStr}</span>`;
                     }

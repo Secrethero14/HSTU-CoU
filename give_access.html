@@ -203,7 +203,7 @@
         <div class="row">
             <div class="input-group">
                 <label>ফোন নম্বর *</label>
-                <input type="tel" id="sPhone" placeholder="01XXXXXXXXX" required>
+                <input type="tel" id="sPhone" placeholder="01XXXXXXXXX" maxlength="11" inputmode="numeric" oninput="this.value = this.value.replace(/[^0-9]/g, '').slice(0, 11);" required>
             </div>
             <div class="input-group">
                 <label>টাকা পাঠানোর লাস্ট ৩ ডিজিট *</label>
@@ -435,6 +435,10 @@
 
             if (!name || !email || !phone || !last3 || !gender || !hscBatch || !college) {
                 return Swal.fire('ভুল!', 'দয়া করে স্টার (*) চিহ্নিত সব ঘর পূরণ করুন (HSC ব্যাচ সহ)।', 'warning');
+            }
+
+            if (phone.length !== 11 || !/^01[0-9]{9}$/.test(phone)) {
+                return Swal.fire('ভুল ফোন নম্বর!', 'দয়া করে সঠিক ১১ ডিজিটের মোবাইল নম্বর লিখুন (যেমন: 01XXXXXXXXX)।', 'warning');
             }
 
             Swal.fire({ title: 'অপেক্ষা করুন...', allowOutsideClick: false, didOpen: () => Swal.showLoading() });
