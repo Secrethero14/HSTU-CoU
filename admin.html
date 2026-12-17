@@ -304,6 +304,7 @@
     <div class="tab-nav">
         <button class="tab-btn active" data-tab="tabMerit" onclick="switchTab('tabMerit', this)"><i class="fas fa-trophy"></i> মেধা তালিকা ও রেজাল্ট</button>
         <button class="tab-btn" data-tab="tabStudents" onclick="switchTab('tabStudents', this)"><i class="fas fa-user-check"></i> স্টুডেন্ট এক্সেস ও লগ <span id="pendingAccessBadge" style="display:none; background:#e74c3c; color:white; font-size:11px; padding:2px 7px; border-radius:10px;">0</span></button>
+        <button class="tab-btn" data-tab="tabRejected" onclick="switchTab('tabRejected', this)"><i class="fas fa-user-times"></i> বাতিলকৃত আবেদন <span id="rejectedCountBadge" style="display:none; background:#d63031; color:white; font-size:11px; padding:2px 7px; border-radius:10px;">0</span></button>
         <button class="tab-btn" data-tab="tabResources" onclick="switchTab('tabResources', this)"><i class="fas fa-calendar-alt"></i> রুটিন ও গাইডলাইন</button>
         <button class="tab-btn" data-tab="tabSupport" onclick="switchTab('tabSupport', this)"><i class="fas fa-heartbeat"></i> মেন্টাল সাপোর্ট ইনবক্স <span id="supportBadge" style="display:none; background:#ff7675; color:white; font-size:11px; padding:2px 7px; border-radius:10px;">0</span></button>
         <button id="tabTeamBtn" class="tab-btn" data-tab="tabTeam" onclick="switchTab('tabTeam', this)" style="display:none;"><i class="fas fa-users-cog"></i> মডারেটর ও টিম</button>
@@ -604,7 +605,7 @@
                 <table>
                     <thead>
                         <tr>
-                            <th>তারিখ</th>
+                            <th>তারিখ ও সময়</th>
                             <th style="text-align:left;">নাম ও ইমেইল</th>
                             <th>মোবাইল ও লাস্ট ৩</th>
                             <th style="text-align:left;">কলেজ ও ব্যাচ</th>
@@ -619,24 +620,29 @@
                 </table>
             </div>
         </div>
-        <!-- 🌟 বাতিলকৃত আবেদন তালিকা (ক্যানসেল সেকশন) 🌟 -->
+    </div>
+
+    <!-- ============================================== -->
+    <!-- TAB: REJECTED / REVOKED REQUESTS -->
+    <!-- ============================================== -->
+    <div id="tabRejected" class="tab-content">
         <div class="card" style="border-left: 5px solid #d63031;">
             <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:12px; border-bottom:2px solid #f0f0f0; padding-bottom:10px;">
                 <h3 style="margin:0; border:none; padding:0; color:#c0392b;">
-                    <i class="fas fa-user-times" style="color:#d63031;"></i> বাতিলকৃত আবেদনসমূহ (Cancelled / Rejected)
+                    <i class="fas fa-user-times" style="color:#d63031;"></i> বাতিলকৃত ও প্রত্যাহারকৃত আবেদনসমূহ
                 </h3>
                 <button class="btn btn-load" onclick="loadRejectedRequests()" style="padding:5px 12px; font-size:12px;">
                     <i class="fas fa-sync-alt"></i> রিফ্রেশ
                 </button>
             </div>
             <p style="margin:0 0 12px 0; font-size:13px; color:#636e72;">
-                ভুল বা ফেক পেমেন্টের কারণে বাতিল করা আবেদনগুলো এখানে জমা থাকে। প্রয়োজনে ভুলবশত বাতিল হওয়া আবেদন পুনরায় <b>"অনুমোদন"</b> করা যাবে।
+                বাতিল করা আবেদন অথবা এক্সেস বন্ধ/প্রত্যাহার করা শিক্ষার্থীদের তালিকা সময়সহ (Timestamp) এখানে জমা থাকে। এখান থেকে পুনরায় <b>"অনুমোদন"</b> দিলে সাথে সাথে কোর্স এক্সেস চালু হয়ে যাবে, অথবা সুপার অ্যাডমিন চাইলে স্থায়ীভাবে <b>"ডিলিট"</b> করতে পারবেন।
             </p>
             <div class="table-container">
                 <table>
                     <thead>
                         <tr>
-                            <th>তারিখ</th>
+                            <th>তারিখ ও সময়</th>
                             <th style="text-align:left;">নাম ও ইমেইল</th>
                             <th>মোবাইল ও লাস্ট ৩</th>
                             <th style="text-align:left;">কলেজ ও ব্যাচ</th>
@@ -740,7 +746,10 @@
 
             if (tabId === 'tabStudents') {
                 listenPendingRequests();
+                loadRejectedRequests();
                 loadStudentLogs();
+            }
+            if (tabId === 'tabRejected') {
                 loadRejectedRequests();
             }
             if (tabId === 'tabResources') {
@@ -2126,6 +2135,15 @@ let allExamsCache = [];
                     query = query.where("session", "==", "2026-27");
                 }
                 unsubscribeRejected = query.onSnapshot((snap) => {
+                    const rejBadge = document.getElementById('rejectedCountBadge');
+                    if (rejBadge) {
+                        if (snap.size > 0) {
+                            rejBadge.innerText = snap.size;
+                            rejBadge.style.display = 'inline-block';
+                        } else {
+                            rejBadge.style.display = 'none';
+                        }
+                    }
                     if (snap.empty) {
                         tbody.innerHTML = '<tr><td colspan="6" style="padding:15px; color:#888;">কোনো বাতিলকৃত আবেদন নেই।</td></tr>';
                         return;
@@ -2137,7 +2155,10 @@ let allExamsCache = [];
                     let html = '';
                     items.forEach(req => {
                         const d = new Date(req.rejectedAt || req.timestamp);
-                        const dStr = isNaN(d.getTime()) ? 'N/A' : d.toLocaleDateString('bn-BD', { day: 'numeric', month: 'short', year: 'numeric' });
+                        const dStr = isNaN(d.getTime())
+                            ? 'N/A'
+                            : d.toLocaleDateString('bn-BD', { day: 'numeric', month: 'short', year: 'numeric' }) +
+                              '<br><small style="color:#888;">' + d.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' }) + '</small>';
                         const rejInfo = req.revokedFromApproved ? 'প্রত্যাহারকৃত' : 'বাতিলকৃত';
                         const rejBy = req.rejectedBy ? `<br><small style="color:#888;">(${req.rejectedBy})</small>` : '';
                         html += `<tr>
@@ -2369,7 +2390,10 @@ let allExamsCache = [];
             let html = '';
             logs.forEach(log => {
                 const d = new Date(log.approvedAt || log.timestamp);
-                const dStr = isNaN(d.getTime()) ? 'N/A' : d.toLocaleDateString('bn-BD', { day: 'numeric', month: 'short', year: 'numeric' });
+                const dStr = isNaN(d.getTime())
+                    ? 'N/A'
+                    : d.toLocaleDateString('bn-BD', { day: 'numeric', month: 'short', year: 'numeric' }) +
+                      '<br><small style="color:#888;">' + d.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' }) + '</small>';
                 const genderBadge = log.gender === 'Female' 
                     ? '<span class="badge" style="background:#fce4ec; color:#c2185b;">Female</span>' 
                     : (log.gender === 'Male' ? '<span class="badge" style="background:#e3f2fd; color:#1565c0;">Male</span>' : '-');
@@ -2408,8 +2432,8 @@ let allExamsCache = [];
                     <td>${genderBadge}</td>
                     <td>${methodBadge}</td>
                     <td>
-                        <button class="btn" onclick="revokeAccess('${log.id}', '${log.email}')" style="background:#ff7675; color:white; padding:4px 8px; font-size:11px; border-radius:4px; cursor:pointer;" title="এক্সেস বন্ধ করুন">
-                            <i class="fas fa-ban"></i> প্রত্যাহার
+                        <button class="btn" onclick="revokeAccess('${log.id}', '${log.email}')" style="background:#ff7675; color:white; padding:5px 9px; font-size:11px; border-radius:4px; cursor:pointer;" title="কোর্স এক্সেস বন্ধ করুন">
+                            <i class="fas fa-ban"></i> এক্সেস বন্ধ
                         </button>
                     </td>
                 </tr>`;
